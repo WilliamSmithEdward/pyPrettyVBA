@@ -1,10 +1,14 @@
 # Changelog
 
-## Unreleased
+## 0.2.1 (2026-12-03)
 
 - A date literal with a year or day of 10 to 18 digits, such as
   `#002222222222222-01-15#`, stopped the formatter with an `OverflowError`.
   It is now left as it is, like any other invalid date.
+- `keyword-case` keeps the name of a `Declare` without an `Alias` when that
+  name is a keyword, as in `Declare Sub on`. The name is the DLL entry
+  point, which is case-sensitive; capitalizing it made the safety check
+  refuse the output.
 
 ## 0.2.0 (2026-10-08)
 
