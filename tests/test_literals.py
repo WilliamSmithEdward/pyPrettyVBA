@@ -108,6 +108,14 @@ def test_machine_dependent_or_invalid_dates_are_left_alone(literal: str) -> None
     assert canonical_date(literal) is None
 
 
+@pytest.mark.parametrize("number", ["9999999999", "002222222222222", "9" * 18])
+@pytest.mark.parametrize(
+    "literal", ["#{}-01-15#", "#1/{}/2000#", "#1/15/{}#", "#Jan {}, 2000#", "#Jan 1, {}#"],
+)
+def test_a_date_part_too_large_for_a_c_int_is_left_alone(literal: str, number: str) -> None:
+    assert canonical_date(literal.format(number)) is None
+
+
 def test_date_body_grammar() -> None:
     assert parse_date_body("1/1/2000") is not None
     assert parse_date_body("10:30 PM") is not None

@@ -624,7 +624,8 @@ def _legal_day(month: int, day: int, year_field: _DatePart) -> bool:
         try:
             datetime.date(year, month, day)
             verdicts.add(True)
-        except ValueError:
+        except (ValueError, OverflowError):
+            # OverflowError: a year or day too large for a C int.
             verdicts.add(False)
     if len(verdicts) > 1:
         raise _MachineDependent
