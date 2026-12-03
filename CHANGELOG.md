@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- A date literal with a year or day of 10 to 18 digits, such as
+  `#002222222222222-01-15#`, stopped the formatter with an `OverflowError`.
+  It is now left as it is, like any other invalid date.
+
 ## 0.2.0 (2026-10-08)
 
 - A module whose lines end in CR CR LF, as one export tool writes them,
