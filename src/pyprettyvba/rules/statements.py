@@ -353,14 +353,30 @@ def _is_only(line: LogicalLine, kind: StatementKind) -> bool:
     )
 
 
+def _becomes_a_label(doc: Document, line: LogicalLine, statement: Statement) -> bool:
+    """True when dropping `Call` would leave a name and a colon at the start of the line.
+
+    `Call Foo: x = 1` calls Foo; `Foo: x = 1` defines a label named Foo.
+    """
+    indices = statement.tokens
+    return (
+        statement is line.statements[0]
+        and line.label is None
+        and len(indices) == 2
+        and doc.tokens[indices[1]].kind is TokenKind.IDENTIFIER
+        and statement.colon_after
+    )
+
+
 class CallKeywordRule(Rule):
     """Drop `Call`, and the parentheses it needs around the arguments.
 
     `Call Warn(a, b)` becomes `Warn a, b`: the two pass their arguments
     the same way. An argument in parentheses of its own keeps them, so
     `Call Log((x))` becomes `Log (x)` and still passes `x` by value.
-    `Call Reset` becomes `Reset`. A style the VBE does not impose; off
-    unless enabled.
+    `Call Reset` becomes `Reset`. `Call Reset: x = 1` keeps its `Call`:
+    `Reset: x = 1` would define a label named Reset. A style the VBE does
+    not impose; off unless enabled.
     """
 
     code = "call-keyword"
@@ -380,7 +396,7 @@ class CallKeywordRule(Rule):
                 first = tokens[indices[0]]
                 if not calls_a_name(tokens, indices):
                     continue
-                if _reads_differently_at_line_start(doc, statement) and statement is line.statements[0]:
+                if _becomes_a_label(doc, line, statement):
                     continue
                 yield Finding(first.start, tokens[indices[1]].start, "", "Drop Call.")
                 rest = indices[1:]

@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- `call-keyword` keeps `Call` in `Call Reset: x = 1`. Without it the line
+  reads `Reset: x = 1`, which defines a label named Reset, so the safety
+  check refused the output. The `author` preset stopped on such a line.
+  Found by fuzzing.
+
 ## 0.2.1 (2026-12-03)
 
 - A date literal with a year or day of 10 to 18 digits, such as

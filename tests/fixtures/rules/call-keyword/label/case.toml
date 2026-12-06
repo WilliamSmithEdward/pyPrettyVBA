@@ -1,0 +1,14 @@
+title = "Keep Call where dropping it would leave a label"
+description = """
+`Call Reset: total = 0` calls Reset, but `Reset: total = 0` would define a
+label named Reset, so that `Call` stays. After a label, or after another
+statement on the line, the name is not at the start of the line and its
+`Call` goes. Found by fuzzing.
+"""
+file = "Module1.bas"
+
+[config]
+preset = "none"
+
+[config.rules]
+call-keyword = true
