@@ -238,15 +238,16 @@ Drop `Call`, and the parentheses it needs around the arguments.
 `Call Warn(a, b)` becomes `Warn a, b`: the two pass their arguments
 the same way. An argument in parentheses of its own keeps them, so
 `Call Log((x))` becomes `Log (x)` and still passes `x` by value.
-`Call Reset` becomes `Reset`. A style the VBE does not impose; off
-unless enabled.
+`Call Reset` becomes `Reset`. `Call Reset: x = 1` keeps its `Call`:
+`Reset: x = 1` would define a label named Reset. A style the VBE does
+not impose; off unless enabled.
 
 - Category: statements.
 - Off by default.
 - Presets that enable it: author.
 - Fixes what it finds.
 
-Examples: [basic](../tests/fixtures/rules/call-keyword/basic/).
+Examples: [basic](../tests/fixtures/rules/call-keyword/basic/), [label](../tests/fixtures/rules/call-keyword/label/).
 
 ## split-statements
 

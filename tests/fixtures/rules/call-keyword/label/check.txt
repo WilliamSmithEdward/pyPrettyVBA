@@ -1,0 +1,6 @@
+5:16 call-keyword Drop Call. [*]
+5:28 call-keyword Drop Call. [*]
+6:8 call-keyword Drop Call. [*]
+7:5 call-keyword Drop Call. [*]
+7:14 call-keyword Drop the parentheses Call needed around the arguments. [*]
+7:20 call-keyword Drop the parentheses Call needed around the arguments. [*]
