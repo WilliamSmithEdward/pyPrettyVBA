@@ -96,3 +96,14 @@ def test_double_carriage_returns_settle_in_one_call() -> None:
     )
     once = format_source(src).output
     assert format_source(once).output == once
+
+
+@pytest.mark.parametrize("bad_token", [";", "(", ":="])
+def test_align_declarations_does_not_fight_spacing_after_punctuation(bad_token: str) -> None:
+    src = (
+        "Private Const TAX_RATE As Double = 0.2\n"
+        f"Private mLastTotal    {bad_token}As Currency\n"
+    )
+    config = Config({"preset": "strict"})
+    once = format_source(src, config).output
+    assert format_source(once, config).output == once
