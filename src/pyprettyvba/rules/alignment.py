@@ -94,6 +94,12 @@ class AlignDeclarationsRule(Rule):
         if as_at is None or as_at == 0:
             return None
         before = tokens[statement.tokens[as_at - 1]]
+        if before.kind not in (TokenKind.IDENTIFIER, TokenKind.BRACKETED, TokenKind.KEYWORD) and not (
+            before.kind is TokenKind.PUNCTUATION and before.text == ")"
+        ):
+            # Malformed declaration (e.g. `; As` or `( As`): spacing owns the
+            # gap after non-name punctuation/operators, so aligning would fight it.
+            return None
         as_token = tokens[statement.tokens[as_at]]
         gap = doc.text[before.end : as_token.start]
         if "\n" in gap or "\r" in gap:
