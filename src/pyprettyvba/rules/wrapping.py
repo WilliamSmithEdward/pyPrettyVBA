@@ -69,8 +69,17 @@ class WrapLinesRule(Rule):
             if not _too_long(doc, line, limit, tab):
                 continue
             tokens = doc.tokens[line.first : line.stop]
-            if any(t.kind is TokenKind.UNKNOWN for t in tokens) or any(
-                t.kind is TokenKind.COMMENT and ("\n" in t.text or "\r" in t.text) for t in tokens
+            if (
+                any(t.kind is TokenKind.UNKNOWN for t in tokens)
+                or any(t.kind is TokenKind.COMMENT and ("\n" in t.text or "\r" in t.text) for t in tokens)
+                or any(
+                    t.kind is TokenKind.STRING and (len(t.text) < 2 or not t.text.endswith('"'))
+                    for t in tokens
+                )
+                or any(
+                    t.kind is TokenKind.DATE and (len(t.text) < 2 or not t.text.endswith("#"))
+                    for t in tokens
+                )
             ):
                 continue
             indent = tokens[0].text if tokens[0].kind is TokenKind.WHITESPACE else ""
