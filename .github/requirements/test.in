@@ -8,9 +8,9 @@
 #   uv pip compile test.in --universal --generate-hashes --python-version 3.11 -o test.txt
 # Dependabot proposes each new release.
 pytest==9.2.0
-hypothesis==6.170.35
-ruff==0.17.6
+hypothesis==6.170.40
+ruff==0.17.7
 mypy==2.4.1
-pyopenvba==6.6.1
+pyopenvba==6.6.2
 hatchling==1.33.0
 editables==0.6
