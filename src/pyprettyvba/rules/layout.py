@@ -736,7 +736,11 @@ class TrailingWhitespaceRule(Rule):
                 wanted = self.context.indent_text(levels[line.index] * self.context.indent_width)
                 start, end, text = _leading(doc, line)
                 at_end = line.stop == line.first or tokens[line.stop - 1].kind is not TokenKind.NEWLINE
-                if text != wanted and not (at_end and not text):
+                if (
+                    text != wanted
+                    and not (at_end and not text)
+                    and not _would_join_crlf(doc.text, start, end, wanted)
+                ):
                     yield Finding(start, end, wanted, "Indent the blank line to the code around it.")
                 continue
             for j in range(line.first, line.stop):
@@ -746,6 +750,8 @@ class TrailingWhitespaceRule(Rule):
                     if nxt is None or nxt.kind is TokenKind.NEWLINE:
                         if mode == "keep" and line.kind is LineKind.BLANK:
                             continue
+                        if _would_join_crlf(doc.text, tok.start, tok.end, ""):
+                            continue
                         yield Finding(tok.start, tok.end, "", "Remove trailing whitespace.")
                 elif tok.kind is TokenKind.CONTINUATION:
                     body = tok.text.rstrip("\r\n")
@@ -753,6 +759,17 @@ class TrailingWhitespaceRule(Rule):
                         yield Finding(tok.start + 1, tok.start + len(body), "", "Remove trailing whitespace.")
                 elif tok.kind is TokenKind.COMMENT:
                     yield from _comment_trailing(tok)
+
+
+def _would_join_crlf(text: str, start: int, end: int, replacement: str) -> bool:
+    """True when deleting `start:end` would merge a bare CR with a following LF."""
+    return (
+        replacement == ""
+        and start > 0
+        and text[start - 1] == "\r"
+        and end < len(text)
+        and text[end] == "\n"
+    )
 
 
 def _comment_trailing(tok: Token) -> Iterator[Finding]:
