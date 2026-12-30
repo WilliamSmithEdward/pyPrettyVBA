@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.2.4 (2026-12-29)
+
+- `collapse-if` now requires the `If` header to end with `Then` and skips
+  blocks containing unrecognized (`UNKNOWN`) tokens so malformed input is
+  never collapsed into an invalid single-line `If`. Found by fuzzing.
+
 ## 0.2.3 (2026-12-29)
 
 - Guard all formatting rule fixes centrally in the pipeline (`engine.py`)
