@@ -88,6 +88,17 @@ class _Stage:
         return self.old_ends[i] + (pos - self.new_ends[i])
 
 
+def _would_join_crlf(text: str, start: int, end: int, replacement: str) -> bool:
+    """True when deleting `start:end` would merge a bare CR with a following LF."""
+    return (
+        replacement == ""
+        and start > 0
+        and text[start - 1] == "\r"
+        and end < len(text)
+        and text[end] == "\n"
+    )
+
+
 def _apply(text: str, fixes: Sequence[Finding]) -> str:
     parts: list[str] = []
     cursor = 0
@@ -180,6 +191,8 @@ def run_pipeline(
                         )
                     continue
                 if current[finding.start : finding.end] == finding.replacement:
+                    continue
+                if _would_join_crlf(current, finding.start, finding.end, finding.replacement):
                     continue
                 fixes.append(finding)
             fixes = _non_overlapping(fixes)
