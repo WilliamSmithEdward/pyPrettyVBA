@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 0.2.3 (2026-12-29)
+
+- Guard all formatting rule fixes centrally in the pipeline (`engine.py`)
+  against deleting text between a bare CR and a following LF, preventing
+  indentation, continuation, or whitespace rules from collapsing two line
+  breaks into one CRLF. Found by fuzzing.
+
 ## 0.2.2 (2026-12-29)
 
 - `call-keyword` keeps `Call` in `Call Reset: x = 1`. Without it the line
