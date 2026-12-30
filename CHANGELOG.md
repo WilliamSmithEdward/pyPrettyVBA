@@ -2,10 +2,20 @@
 
 ## Unreleased
 
+## 0.2.2 (2026-12-29)
+
 - `call-keyword` keeps `Call` in `Call Reset: x = 1`. Without it the line
   reads `Reset: x = 1`, which defines a label named Reset, so the safety
   check refused the output. The `author` preset stopped on such a line.
   Found by fuzzing.
+- `align-declarations` no longer oscillates when punctuation precedes `As`
+  on a declaration line. Found by fuzzing.
+- `wrap-lines` skips lines with unterminated string or date literals so
+  wrapping does not alter malformed token boundaries. Found by fuzzing.
+- `trailing-whitespace` no longer strips whitespace between a bare CR and a
+  following LF on blank lines or on physical lines inside multi-line
+  comments, preventing two line breaks from collapsing into one CRLF. Found
+  by fuzzing.
 
 ## 0.2.1 (2026-12-03)
 
