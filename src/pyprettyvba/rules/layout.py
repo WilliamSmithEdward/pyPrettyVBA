@@ -758,7 +758,7 @@ class TrailingWhitespaceRule(Rule):
                     if body != "_":
                         yield Finding(tok.start + 1, tok.start + len(body), "", "Remove trailing whitespace.")
                 elif tok.kind is TokenKind.COMMENT:
-                    yield from _comment_trailing(tok)
+                    yield from _comment_trailing(doc.text, tok)
 
 
 def _would_join_crlf(text: str, start: int, end: int, replacement: str) -> bool:
@@ -772,7 +772,7 @@ def _would_join_crlf(text: str, start: int, end: int, replacement: str) -> bool:
     )
 
 
-def _comment_trailing(tok: Token) -> Iterator[Finding]:
+def _comment_trailing(doc_text: str, tok: Token) -> Iterator[Finding]:
     """Trailing whitespace on each physical line a comment spans."""
     text = tok.text
     pos = 0
@@ -785,7 +785,10 @@ def _comment_trailing(tok: Token) -> Iterator[Finding]:
         segment = text[pos:brk]
         stripped = segment.rstrip(" \t")
         if len(stripped) != len(segment):
-            yield Finding(tok.start + pos + len(stripped), tok.start + brk, "", "Remove trailing whitespace.")
+            start = tok.start + pos + len(stripped)
+            end = tok.start + brk
+            if not _would_join_crlf(doc_text, start, end, ""):
+                yield Finding(start, end, "", "Remove trailing whitespace.")
         if brk >= len(text):
             break
         pos = brk + (2 if text.startswith("\r\n", brk) else 1)
