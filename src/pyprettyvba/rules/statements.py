@@ -316,6 +316,11 @@ def _single_body(doc: Document, index: int) -> int | None:
     header = lines[index]
     if not _is_only(header, StatementKind.IF_BLOCK):
         return None
+    header_tokens = header.statements[0].tokens
+    if doc.tokens[header_tokens[-1]].lower != "then":
+        return None
+    if any(doc.tokens[j].kind is TokenKind.UNKNOWN for j in header_tokens):
+        return None
     body_index = _next_code_line(lines, index)
     if body_index is None:
         return None
@@ -328,6 +333,8 @@ def _single_body(doc: Document, index: int) -> int | None:
     if statement.kind not in (StatementKind.OTHER, StatementKind.VARIABLES) or statement.colon_after:
         return None
     if doc.tokens[statement.tokens[0]].lower == "if":
+        return None
+    if any(doc.tokens[j].kind is TokenKind.UNKNOWN for j in statement.tokens):
         return None
     return body_index
 
